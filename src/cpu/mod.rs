@@ -35,7 +35,7 @@ pub mod cpu {
         ime_flag: InterruptState,
         stopped: bool,
         clock_cycle_wait: Rc<RefCell<u8>>,
-        
+            
         //fetched_instruction:CPUFunct,
         //Preprocess Option<Operand>
         //used for mem reads to HL, failed conditional jumps
