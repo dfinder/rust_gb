@@ -1,7 +1,7 @@
-pub mod mbc2 {
+
     use std::cmp::max;
 
-    use crate::cartridge::mbc::mbc::{rom_size, Bank, Mbc};
+    use crate::cartridge::mbc::{rom_size, Bank, Mbc};
     pub struct Mbc2 {
         rom_bank_num: usize,
         ram_bank_num: usize,
@@ -19,7 +19,7 @@ pub mod mbc2 {
             return Self {
                 rom_bank_num: 1,
                 ram_bank_num: 0,
-                rom: rom,
+                rom,
                 ram: [0; 512],
                 ram_enable: false,
                 bank_mode: false,
@@ -27,8 +27,8 @@ pub mod mbc2 {
         }
         fn rom_read(&mut self, addr: usize) -> u8 {
             match addr {
-                0..=0x3FFF => self.rom[0][addr as usize],
-                0x4000..=0x7fff => self.rom[max(1, self.rom_bank_num % 16)][addr as usize],
+                0..=0x3FFF => self.rom[0][addr],
+                0x4000..=0x7fff => self.rom[max(1, self.rom_bank_num % 16)][addr],
                 _ => unreachable!(),
             }
         }
@@ -54,15 +54,14 @@ pub mod mbc2 {
         fn ram_read(&mut self, addr: usize) -> u8 {
             //So this is the space A000->BFFF. We only go away from this if we turn on the bank mode.
             if !self.ram_enable {
-                return 0x0F;
+                0x0F
             } else {
-                return self.ram[(addr % 512) as usize] & 0x0F;
+                self.ram[addr % 512] & 0x0F
             }
         }
         fn ram_write(&mut self, addr: usize, val: u8) {
             if self.ram_enable {
-                self.ram[(addr % 512) as usize] = val
+                self.ram[addr % 512] = val
             }
         }
     }
-}

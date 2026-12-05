@@ -1,7 +1,7 @@
-pub mod oam {
 
 
-    
+
+
 
     use crate::memory::memory_wrapper::AsMemory;
     pub struct OamStruct {
@@ -9,14 +9,14 @@ pub mod oam {
     }
     impl OamStruct {
         pub fn new() -> Self {
-            return Self {
+             Self {
                 oam_list: [Oam {
                     ypos: 0,
                     xpos: 0,
                     tile_index: 0,
                     attributes: 0,
                 }; 40],
-            };
+            }
         }
     }
 
@@ -55,14 +55,13 @@ pub mod oam {
     impl AsMemory for OamStruct {
         //Somehow we need to check if we're in VBlank or HBlank from FF41
         fn memory_map(&mut self, addr: usize) -> u8 {
-            self.oam_list[(addr >> 2) as usize].memory_map(addr & 0x0003)
+            self.oam_list[(addr >> 2)].memory_map(addr & 0x0003)
         }
 
         fn memory_write(&mut self, addr: usize, val: u8) {
             //info!("HEY WE MAKE IT TO WRITING THE OAM STRUCT");
 
             //(Duration::from_secs(10));
-            self.oam_list[(addr >> 2) as usize].memory_write(addr & 0x0003, val)
+            self.oam_list[addr >> 2].memory_write(addr & 0x0003, val)
         }
     }
-}

@@ -11,7 +11,9 @@ pub mod audio_controller {
     use sdl2::audio::{AudioQueue, AudioSpecDesired};
 
     use crate::memory::memory_wrapper::AsMemory;
-
+    fn bit(val: u8, n: u8) -> bool {
+        (val & (1 << n)) != 0
+    }
     pub struct AudioController {
         pub audio_channel1: SquareSweep,  //FF10
         pub audio_channel2: SquareWave,   //FF16
@@ -24,7 +26,7 @@ pub mod audio_controller {
     }
     impl AudioController {
         pub fn new(sdl_audio: sdl2::AudioSubsystem) -> Self {
-            
+
             let desired_spec = AudioSpecDesired {
                 freq: Some(44100),
                 channels: Some(2), // mono
@@ -46,7 +48,7 @@ pub mod audio_controller {
             }
         }
         pub fn initialize_audio(&mut self){
-                   
+
         }
 
         pub fn handle_audio(&mut self, current_timer: u16) {
@@ -54,15 +56,15 @@ pub mod audio_controller {
             self.audio_channel1.process_audio(self.audio_master_control, self.audio_panning, self.audio_volume);
         }
         fn audio_state(&mut self)->u8{
-            self.audio_master_control & 0x80 + 8 * (self.audio_channel4.is_on()) + 4 * (self.audio_channel3.is_on()) + 2* (self.audio_channel2.is_on())+(self.audio_channel1.is_on())
+            (self.audio_master_control & 0x80) + 8 * (self.audio_channel4.is_on()) + 4 * (self.audio_channel3.is_on()) + 2* (self.audio_channel2.is_on())+(self.audio_channel1.is_on())
         }
     }
     trait AudioChannel {
 
         fn process_audio(&mut self,audio_control:u8,panning:u8,volume:u8);
-        
+
     }
-    
+
     impl AsMemory for AudioController {
         fn memory_map(&mut self, addr: usize) -> u8 {
             match addr {
@@ -78,7 +80,7 @@ pub mod audio_controller {
                 _ => unreachable!(),
             }
         }
-    
+
         fn memory_write(&mut self, addr: usize, val: u8) {
             if self.audio_master_control &0x80 ==0 {
                 match addr{
@@ -97,7 +99,7 @@ pub mod audio_controller {
                 0x0015 => self.audio_panning = val,
                 0x0016 => self.audio_master_control = val&0x80,
                 0x0017..=0x001f => unreachable!(),
-                0x0020..=0x002F => self.audio_channel3.wave_pattern_ram[(addr-0x0020) as usize] = val,
+                0x0020..=0x002F => self.audio_channel3.wave_pattern_ram[addr-0x0020] = val,
                 _ => unreachable!(),
             }
         }
@@ -116,7 +118,7 @@ pub mod audio_controller {
     }
     impl SquareSweep {
         fn new(queue: AudioQueue<u8>) -> Self {
-            return Self{
+            Self{
 
                 sweep: 0,
                 sound_length: 0,
@@ -136,28 +138,28 @@ pub mod audio_controller {
     }
     impl AudioChannel for SquareSweep{
         fn process_audio(&mut self,audio_control:u8,panning:u8,volume:u8) {
-            if audio_control>>7 %2  == 0{
+            if bit(audio_control,7) {
                 self.queue.clear();
                 self.sweep=0;
                 self.sound_length=0;
                 self.envelope=0;
                 self.frequency=0;
                 self.control=0;
-            } 
-            let _left_pan = panning >> 4 % 2 == 1;
+            }
+            let _left_pan = ((panning >> 4) % 2) == 1;
             let _right_pan = panning % 2 == 1;
-            let _left_volume = volume >>4 %8+1;
+            let _left_volume = (volume >>4) %8+1;
             let _right_volume = volume % 8+1;
-            let _pace = self.sweep>>4 % 8;
-            let _direction = self.sweep>4 % 2;
+            let _pace = (self.sweep>>4) % 8;
+            let _direction = (self.sweep>>4) % 2;
             let _individual_step = self.sweep % 8 ;
-            let _wave_duty = self.sound_length >> 6 % 4;
-            let _initial_timer = self.sound_length % 1>> 5;
+            let _wave_duty = (self.sound_length >> 6) % 4;
+            //let _initial_timer = (self.sound_length >>1 % 5; #RECHECK ME
             let _initial_volume = self.envelope >> 4;
-            let _env_dir = self.envelope >> 3 %2;
+            let _env_dir = (self.envelope >> 3) %2;
             let _sweep_pace = self.envelope %8;
-            let _period:u16 = (self.control % 8)as u16 + self.frequency as u16; 
-            let length_enable = self.control>>6 %2 == 1;
+            let _period:u16 = (self.control % 8)as u16 + self.frequency as u16;
+            let length_enable = ((self.control>>6) %2) == 1;
             let trigger = self.control >> 7 == 1;
             if self.period>0{//remove later
 
@@ -209,13 +211,13 @@ pub mod audio_controller {
     impl SquareWave {
         fn new(
             queue: AudioQueue<u8>) -> Self {
-            return Self {
+                Self {
                 sound_length: 0,
                 envelope: 0,
                 frequency: 0,
                 control: 0,
                 queue
-            };
+            }
         }
 
         fn is_on(&mut self)->u8{
@@ -267,7 +269,7 @@ pub mod audio_controller {
                 queue
             };
         }
-        
+
         fn is_on(&mut self)->u8{
             true as u8
         }

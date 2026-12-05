@@ -9,19 +9,19 @@ mod tests {
     use sdl2::{EventPump, event::Event, keyboard::{Keycode, Scancode}, pixels::Color};
 
     use crate::{
-        audio::audio_controller::AudioController, cpu::cpu::CpuStruct, joypad::joypad::Joypad,
+        audio::audio_controller::AudioController, cpu::CpuStruct, joypad::Joypad,
     };
 
     #[test]
     fn test() {
-        let mut testing_gb = test_generic("./tests/01-special.gb");
-      
+        let mut testing_gb = test_generic("./tests/02-interrupts.gb");
+
         let log_file = OpenOptions::new()
         .write(true)
         .create(true)
         .truncate(true)      // overwrite each run
         // .append(true)     // use this instead if you want to append
-        .open("./logs/01-special.log").expect("Testing");
+        .open("./logs/02-interrupts.log").expect("Testing");
 
     // Setup fern logger
          fern::Dispatch::new()
@@ -37,7 +37,7 @@ mod tests {
         .apply().unwrap();
         testing_gb.test_init();
         let clockrate = 1;
-        
+
         'running: loop {
 
             let result = panic::catch_unwind(AssertUnwindSafe(|| {
@@ -50,16 +50,16 @@ mod tests {
 
             }
 
-                
-            
-            thread::sleep(Duration::new(0, 239*clockrate));//239*1024));
+
+
+            //thread::sleep(Duration::new(0, 239*clockrate));//239*1024));
             //println!("{:?}", graphics_state);
             //let key_strokes:
         };
         let output = Command::new("../gameboy-doctor/gameboy-doctor")
-        .arg("./logs/01-special.gb")
+        .arg("./logs/02-interrupts.log")
         .arg("cpu_instrs")
-        .arg("1")
+        .arg("2")
         .output()
         .expect("Failed to execute command");
         let _ = io::stdout().write_all(&output.stdout);
@@ -96,6 +96,6 @@ mod tests {
         canvas.clear();
         canvas.set_draw_color(Color::RGB(0, 255, 255));
         canvas.present();
-        return CpuStruct::new(joypad, gb_audio, canvas, cartridge);
+        CpuStruct::new(joypad, gb_audio, canvas, cartridge)
     }
 }

@@ -8,15 +8,15 @@ pub mod screen;
 use std::{cell::RefCell, cmp::max, fs::{File, OpenOptions}, rc::Rc, thread, time::Duration};
 
 use audio::audio_controller::AudioController;
-use cpu::cpu::CpuStruct;
+use cpu::CpuStruct;
 use env_logger::Builder;
-use joypad::joypad::Joypad;
+use joypad::Joypad;
 use sdl2::{self, event::Event, keyboard::{Keycode, Scancode}, pixels::Color, EventPump};
 
 use log::LevelFilter;
 //use colog;
 fn main(){
-     
+
     //let mut clog = colog::default_builder();
     let log_file = OpenOptions::new()
         .write(true)
@@ -48,7 +48,7 @@ fn main(){
 
     let event_pump = sdl_context.event_pump().unwrap();
     let wrapped_pump: Rc<RefCell<EventPump>> = Rc::new(RefCell::new(event_pump));
-    let cartridge = File::open("../Mario.gb").expect("msg");
+    let cartridge = File::open("/home/david/gb-test-roms/cpu_instrs/individual/02-interrupts.gb").expect("msg");
     let joypad: Joypad = Joypad::new([
         Scancode::M,
         Scancode::N,
@@ -78,8 +78,8 @@ fn main(){
                     break 'running
                 },
                 Event::KeyDown{keycode:Some(Keycode::Comma),..}=>{
-                    clockrate = clockrate << 1 
-                
+                    clockrate <<= 1
+
                 }
                 Event::KeyDown{keycode:Some(Keycode::Period),..}=>{
                     clockrate = max(clockrate >>1,1)
@@ -88,7 +88,7 @@ fn main(){
             }
         }
         my_cpu.on_clock();
-        thread::sleep(Duration::new(0, 239*clockrate));//239*1024));
+        //thread::sleep(Duration::new(0, 239*clockrate));//239*1024));
         //println!("{:?}", graphics_state);
         //let key_strokes:
     }

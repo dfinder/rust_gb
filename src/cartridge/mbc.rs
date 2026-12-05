@@ -1,4 +1,4 @@
-pub mod mbc {
+
     pub type Bank = [u8; 0x4000];
     pub trait Mbc {
         fn new(cart: Vec<u8>) -> Self
@@ -37,4 +37,3 @@ pub mod mbc {
             _ => unreachable!(),
         }
     }
-}

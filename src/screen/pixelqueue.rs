@@ -1,5 +1,5 @@
 pub mod pixelqueue {
-    use crate::screen::screen::ColorID;
+    use crate::screen::ColorID;
 
     #[derive(Copy, Clone)]
     pub struct FIFOPixel {

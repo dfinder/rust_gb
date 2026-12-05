@@ -1,5 +1,4 @@
-pub mod video_controller {
-    
+
 
     use crate::memory::memory_wrapper::AsMemory;
     use std::fmt::Debug;
@@ -18,6 +17,7 @@ pub mod video_controller {
         pub obp1: u8, //Object palette 2
         pub wy: u8,   //Window Y
         pub wx: u8,   //Window X
+        pub dots: u16,
     }
     impl Debug for VideoController {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -45,7 +45,7 @@ pub mod video_controller {
                 1 => self.stat, //Interrupts
                 2 => self.scy,  //Background viewport Y
                 3 => self.scx,  //Background viewport X
-                4 => self.ly,   //Line of drawinginfo!("LY IS {:X?}"
+                4 => 0x90, //self.ly,   //Line of drawing"
                 5 => self.lyc,  //Line to compare
                 6 => self.dma,  //DMA!
                 7 => self.bgp,  //Background Pallete Data
@@ -59,8 +59,8 @@ pub mod video_controller {
 
         fn memory_write(&mut self, addr: usize, val: u8) {
             match addr {
-                0 => self.lcdc = val,
-                1 => self.stat = val & 0xFB, //Last two bits are unwritable
+                0 => {self.lcdc = val; if (val>>7)%2 ==0{ self.ly=0; self.dots=0 }} , 
+                1 => self.stat = (self.stat&0x07) |(val & 0xF8), //Last three bits are unwritable
                 2 => self.scy = val,
                     //info!("WE SET SCY{:?}", val)
                  //Background Viewport Y
@@ -77,4 +77,3 @@ pub mod video_controller {
             }
         }
     }
-}
